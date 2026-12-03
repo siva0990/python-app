@@ -1,0 +1,37 @@
+name: Python Application CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    uses: siva0990/central-pipelines/.github/workflows/test.yml@5761bd5bdeb4dec57e60e00d0f3197fd15ffaba5
+    with:
+      language: python
+
+  build:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: siva0990/central-pipelines/.github/workflows/build.yml@5761bd5bdeb4dec57e60e00d0f3197fd15ffaba5
+    with:
+      image_name: python-app
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: siva0990/central-pipelines/.github/workflows/deploy.yml@5761bd5bdeb4dec57e60e00d0f3197fd15ffaba5
+    with:
+      image_name: python-app
+      app_port: "8001"
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
